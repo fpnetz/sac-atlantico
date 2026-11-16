@@ -121,10 +121,6 @@ th:last-child,td:last-child{padding-right:16px}
 tbody tr:last-child td{border-bottom:0}
 tbody tr{cursor:pointer}
 tbody tr:hover{background:var(--surface-2)}
-tbody tr.sla-late td{background:#fef0ef}
-:root:not([data-theme="light"]) tbody tr.sla-late td{background:#3a1f1e}
-:root[data-theme="dark"] tbody tr.sla-late td{background:#3a1f1e}
-tbody tr.sla-late:hover td{filter:brightness(0.97)}
 .proto{font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:nowrap}
 .city{color:var(--muted);white-space:nowrap}
 .rep-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
@@ -1135,11 +1131,8 @@ function renderList(){
   fc.innerHTML = '<option value="">Todas as cidades</option>' + cities.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
   const list = base.filter(t => !f.status || t.status===f.status)
     .sort((a,b) => String(b.lastMessageAt).localeCompare(String(a.lastMessageAt)));
-  const SLA_MS = 4*3600000;
-  const now = Date.now();
   $('#rows').innerHTML = list.map(t => {
-    const slaLate = t.status!=='encerrado' && t.lastSide==='client' && t.lastMessageAt && (now - new Date(t.lastMessageAt).getTime()) > SLA_MS;
-    return `<tr data-id="${esc(t.id)}" tabindex="0"${slaLate?' class="sla-late"':''}>
+    return `<tr data-id="${esc(t.id)}" tabindex="0">
     <td class="proto">${esc(t.id)}${t.priority==='urgente'?'<span class="pill flag mini" style="background:var(--red,#c0392b);color:#fff;margin-left:4px">Urgente</span>':''}</td>
     <td class="when">${t.createdAt ? dmyhm(t.createdAt) : '—'}</td>
     <td class="city">${esc(t.city || '—')}</td>
