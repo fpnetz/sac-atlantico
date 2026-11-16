@@ -154,6 +154,7 @@ tbody tr.sla-late:hover td{filter:brightness(0.97)}
 .cat-list .none{color:var(--muted);justify-content:flex-start}
 .cat-list button{background:none;border:0;color:var(--red);font-size:12.5px;padding:2px 4px}
 .cat-add{display:flex;gap:8px}
+.city-checks{display:flex;flex-wrap:wrap;gap:6px 14px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-height:120px;overflow-y:auto}
 .note{color:var(--muted);font-size:12.5px;margin:4px 0 0}
 .subj .s1{font-weight:500;white-space:normal;overflow-wrap:anywhere}
 .subj .s2{color:var(--muted);font-size:12.5px;white-space:normal;overflow-wrap:anywhere}
@@ -1639,7 +1640,8 @@ function openUsers(){
   o.querySelectorAll('.x,[data-c]').forEach(b=>b.onclick=o._close);
   const body = $('#usrBody', o);
   const all = () => [...list].sort((a,b) => (a.role==='admin'?0:1) - (b.role==='admin'?0:1) || a.name.localeCompare(b.name,'pt'));
-  const cityOpts = (sel) => catalog.cities.map(c => `<option value="${esc(c)}" ${(sel||[]).includes(c)?'selected':''}>${esc(c)}</option>`).join('');
+  const cityChecks = (sel, name) => catalog.cities.length ? `<div class="city-checks">${catalog.cities.map(c=>`<label class="note" style="margin:0;display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" name="${name}" value="${esc(c)}" ${(sel||[]).includes(c)?'checked':''}> ${esc(c)}</label>`).join('')}</div>` : '<p class="note">Nenhuma cidade cadastrada em Cadastros.</p>';
+  const checkedCities = (root, name) => [...root.querySelectorAll(`input[name="${name}"]:checked`)].map(i=>i.value);
   const draw = () => {
     const keep = { n:$('#un',body)?.value||'', u:$('#uu',body)?.value||'', r:$('#ur',body)?.value||'atendente' };
     body.innerHTML = `<div class="cat-sec"><h3>Cadastrados</h3><ul class="cat-list" style="max-height:230px">
@@ -1652,7 +1654,7 @@ function openUsers(){
         <div class="field"><label for="uu">Usuário</label><input class="inp" id="uu" required maxlength="30" autocapitalize="none" spellcheck="false" placeholder="ex.: joao.silva" value="${esc(keep.u)}"></div></div>
         <div class="two"><div class="field"><label for="up">Senha inicial</label><input class="inp" id="up" type="password" required minlength="6" maxlength="60" autocomplete="new-password"></div>
         <div class="field"><label for="ur">Perfil</label><select class="inp" id="ur"><option value="atendente" ${keep.r==='atendente'?'selected':''}>Atendente</option><option value="gestor" ${keep.r==='gestor'?'selected':''}>Gestor</option><option value="admin" ${keep.r==='admin'?'selected':''}>Administrador</option></select></div></div>
-        <div class="field" id="ucField"><label for="uc">Unidades</label><select class="inp" id="uc" multiple style="height:88px">${cityOpts()}</select><p class="note">Selecione ao menos uma cidade. Define quais chamados este usuário vê e registra.</p></div>
+        <div class="field" id="ucField"><label>Unidades</label>${cityChecks(null,'ucCity')}<p class="note">Marque ao menos uma cidade. Define quais chamados este usuário vê e registra.</p></div>
         <div class="err" id="ue" role="alert"></div>
         <button class="btn primary" type="submit">Cadastrar usuário</button>
         <p class="note">Gestor tem os acessos do atendente, restrito às suas unidades, mais o Panorama. Só a administrador cadastra usuários, assuntos e cidades, reabre e exclui chamados.</p>
@@ -1663,7 +1665,7 @@ function openUsers(){
     $('#uf',body).onsubmit = async e => {
       e.preventDefault(); const err = $('#ue',body); err.textContent = '';
       const name = $('#un',body).value.trim().replace(/\s+/g,' '), user = $('#uu',body).value.trim().toLowerCase(), pass = $('#up',body).value, role = $('#ur',body).value;
-      const cities = [...$('#uc',body).selectedOptions].map(o=>o.value);
+      const cities = checkedCities(body, 'ucCity');
       if(!name){ err.textContent = 'Informe o nome completo.'; return; }
       if(!/^[a-z][a-z0-9._-]{2,29}$/.test(user)){ err.textContent = 'Usuário: de 3 a 30 caracteres, começando por letra. Use letras minúsculas, números, ponto, hífen ou sublinhado.'; return; }
       if(pass.length < 6){ err.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
@@ -1696,16 +1698,16 @@ function openUsers(){
     body.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => {
       const u = b.dataset.ed, rec = list.find(x => x.user === u); if(!rec) return;
       const li = b.closest('li'); const div = li.lastElementChild;
-      div.innerHTML = `<form class="cat-add" style="min-width:260px;flex-wrap:wrap;gap:6px">
+      div.innerHTML = `<form class="cat-add" style="min-width:260px;flex-wrap:wrap;gap:8px;align-items:flex-start">
         <select class="inp" id="edR" style="width:auto"><option value="atendente" ${rec.role==='atendente'?'selected':''}>Atendente</option><option value="gestor" ${rec.role==='gestor'?'selected':''}>Gestor</option><option value="admin" ${rec.role==='admin'?'selected':''}>Administrador</option></select>
-        <select class="inp" id="edC" multiple style="width:auto;height:72px" ${rec.role==='admin'?'disabled':''}>${cityOpts(rec.cities)}</select>
+        <div id="edCWrap" style="${rec.role==='admin'?'display:none':''}">${cityChecks(rec.cities,'edCity')}</div>
         <button class="btn" type="submit">Salvar</button><button class="btn ghost" type="button" id="edCancel">Cancelar</button></form>`;
       const fm = div.firstElementChild;
-      $('#edR',fm).onchange = () => { $('#edC',fm).disabled = $('#edR',fm).value === 'admin'; };
+      $('#edR',fm).onchange = () => { $('#edCWrap',fm).style.display = $('#edR',fm).value === 'admin' ? 'none' : ''; };
       $('#edCancel',fm).onclick = () => draw();
       fm.onsubmit = async ev => {
         ev.preventDefault();
-        const role = $('#edR',fm).value, cities = [...$('#edC',fm).selectedOptions].map(o=>o.value);
+        const role = $('#edR',fm).value, cities = checkedCities(fm, 'edCity');
         if(role !== 'admin' && !cities.length){ toast('Selecione ao menos uma unidade.'); return; }
         try{ await store.updateUser({ user:u, role, cities: role==='admin' ? [] : cities }); toast('Usuário atualizado.'); draw(); }
         catch(e){ toast(e?.message || 'Não foi possível atualizar.'); }
