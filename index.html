@@ -112,10 +112,12 @@ textarea.inp{resize:vertical;min-height:96px}
 .filters select.inp{padding-right:28px}
 
 /* table */
-.tbl-wrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:960px}
-th{text-align:left;font-weight:500;color:var(--muted);padding:14px 14px;border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap}
-td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl-wrap{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{text-align:left;font-weight:500;color:var(--muted);padding:14px 10px;border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle;overflow:hidden;text-overflow:ellipsis}
+th:first-child,td:first-child{padding-left:16px}
+th:last-child,td:last-child{padding-right:16px}
 tbody tr:last-child td{border-bottom:0}
 tbody tr{cursor:pointer}
 tbody tr:hover{background:var(--surface-2)}
@@ -1059,6 +1061,7 @@ function start(){
       <button class="btn ghost" id="fx">Limpar filtros</button>
     </div>
     <div class="tbl-wrap"><table>
+      <colgroup><col style="width:9%"><col style="width:10%"><col style="width:10%"><col style="width:11%"><col style="width:9%"><col style="width:27%"><col style="width:8%"><col style="width:9%"><col style="width:7%"></colgroup>
       <thead><tr><th>Protocolo</th><th>Registrado em</th><th>Cidade</th><th>Contato</th><th>Tipo</th><th>Assunto</th><th>Status</th><th>Última mensagem</th><th></th></tr></thead>
       <tbody id="rows"></tbody></table><div class="empty" id="empty" hidden>Nenhum chamado encontrado.</div></div>
   </div>`;
