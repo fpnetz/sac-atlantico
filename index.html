@@ -1127,7 +1127,8 @@ function renderList(){
   const filtered = !!(f.d1 || f.d2 || f.type || f.city || q);
   $('#sub').textContent = filtered ? `${base.length} chamado${base.length===1?'':'s'} na seleção` + (awaiting ? ` · ${awaiting} aguardando resposta` : '')
     : (awaiting ? `${awaiting} chamado${awaiting>1?'s':''} aguardando resposta` : 'Nenhum chamado aguardando resposta');
-  const cities = [...new Set([...catalog.cities, ...tickets.map(t=>t.city).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'pt'));
+  const cityCatalog = isAdmin() ? catalog.cities : catalog.cities.filter(c => myCities().includes(c));
+  const cities = [...new Set([...cityCatalog, ...tickets.map(t=>t.city).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'pt'));
   const typeNames = [...new Set([...catalog.types, ...tickets.map(t=>t.type).filter(Boolean)])];
   $('#ft').innerHTML = '<option value="">Todos os tipos</option>' + typeNames.map(t=>`<option ${t===f.type?'selected':''}>${esc(t)}</option>`).join('');
   const fc = $('#fc'); const cur = f.city;
