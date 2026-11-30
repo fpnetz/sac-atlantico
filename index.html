@@ -1820,6 +1820,7 @@ function headHTML(t){
   <div class="no-print" style="margin-top:8px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
     <label class="note" style="margin:0;display:flex;gap:6px;align-items:center">Prioridade <select class="inp" id="dPrio" style="width:auto">${Object.entries(PRIORITY_LABEL).map(([k,l])=>`<option value="${k}" ${((t.priority||'normal')===k)?'selected':''}>${l}</option>`).join('')}</select></label>
     <label class="note" style="margin:0;display:flex;gap:6px;align-items:center">Responsável <select class="inp" id="dAssign" style="width:auto"><option value="">Ninguém</option>${staffOpts.map(u=>`<option value="${esc(u.user)}" ${t.assignedTo===u.user?'selected':''}>${esc(titleName(u.name))}</option>`).join('')}</select></label>
+    <label class="note" style="margin:0;display:flex;gap:6px;align-items:center">Cidade <select class="inp" id="dCity" style="width:auto">${(() => { const opts = isAdmin() ? catalog.cities.slice() : catalog.cities.filter(c=>myCities().includes(c)); if(t.city && !opts.includes(t.city)) opts.unshift(t.city); return opts.map(c=>`<option value="${esc(c)}" ${t.city===c?'selected':''}>${esc(c)}${(!isAdmin()&&!myCities().includes(c))?' (fora das suas unidades)':''}</option>`).join(''); })()}</select></label>
   </div>
   <p class="note" style="display:none" id="dWppNote">Atendimento registrado via WhatsApp — o relato do cliente é registrado uma única vez, na abertura do chamado; as atualizações seguintes são feitas por quem está atendendo.</p>
   <div class="no-print" style="margin-top:8px;display:flex;gap:18px;flex-wrap:wrap"><button class="linkbtn" id="dLink">Copiar link do chamado</button><button class="linkbtn" id="dPrint">Exportar em PDF</button>${me.role==='admin' ? `<button class="linkbtn" id="dDel" style="color:var(--red)">Excluir chamado</button>` : ''}</div>
@@ -1849,6 +1850,13 @@ function renderHead(){
   if(pr) pr.onchange = async () => { try{ await store.patchTicket(t.id, { priority: pr.value }); }catch(_){ toast('Não foi possível atualizar a prioridade.'); } };
   const asg = $('#dAssign', open.o);
   if(asg) asg.onchange = async () => { try{ await store.patchTicket(t.id, { assignedTo: asg.value || null }); }catch(_){ toast('Não foi possível atualizar o responsável.'); } };
+  const cityIn = $('#dCity', open.o);
+  if(cityIn) cityIn.onchange = async () => {
+    const nc = cityIn.value; if(!nc || nc === t.city) return;
+    cityIn.disabled = true;
+    try{ await store.patchTicket(t.id, { city: nc }); toast(`Chamado transferido para ${nc}.`); }
+    catch(_){ toast('Não foi possível transferir. Verifique se você tem acesso a essa unidade.'); cityIn.disabled = false; cityIn.value = t.city || ''; }
+  };
   const d = $('#dDel', open.o);
   if(d) d.onclick = () => confirmClick(d, 'Confirmar exclusão?', async () => { try{ await store.delTicket(t.id); open.o._close(); toast('Chamado excluído.'); }catch(_){ toast('Não foi possível excluir.'); } });
 }
